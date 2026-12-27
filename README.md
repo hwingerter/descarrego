@@ -1,8 +1,8 @@
 # Descarrego
 
-Controle e descarrego de fotos do celular para qualquer dispositivo.
+Controle e descarrego de fotos e vídeos do celular para qualquer dispositivo.
 
-Programa para Windows que lista as imagens de um celular Android ou iPhone ligado pelo cabo USB, ou de uma pasta do computador, e copia as escolhidas para a pasta de destino. Ele só lê e copia: não há, no código, nenhuma operação que apague ou altere as fotos originais.
+Programa para Windows que lista as imagens ou os vídeos de um celular Android ou iPhone ligado pelo cabo USB, ou de uma pasta do computador, e copia as escolhidas para a pasta de destino. Ele só lê e copia: não há, no código, nenhuma operação que apague ou altere os arquivos originais.
 
 ## Como executar
 
@@ -37,6 +37,7 @@ powershell -ExecutionPolicy Bypass -File instalador\gerar-instalador.ps1
 O arquivo `.msi` sai em `instalador\saida`. Ele leva o .NET junto, instala só para o usuário atual, sem senha de administrador, e cria ícones na área de trabalho e no menu Iniciar. Serve para Windows 10 e 11 de 64 bits.
 
 Antes de gerar uma versão nova, aumente `Version` em `Directory.Build.props`. Assim o novo instalador substitui a versão anterior no outro computador.
+
 ## Preparar o celular
 
 - **Android:** ligue o cabo, desbloqueie a tela e, no aviso do USB, escolha "Transferência de arquivos".
@@ -59,9 +60,15 @@ O programa se chamava "Fotos do celular". Os nomes internos (pastas do código, 
 
 A versão do .NET fica em um só lugar: `VersaoDotNet`, em `Directory.Build.props`.
 
+## Imagem ou vídeo
+
+O programa abre em "Imagem". Em "Vídeo", ele lê a origem de novo e mostra só os vídeos, com as mesmas funções: miniaturas, lista, ordem, busca por data, detalhes, seleção e cópia. São reconhecidos os formatos comuns, como MP4, MOV, 3GP, MKV e AVI.
+
+Um duplo clique abre o vídeo no próprio programa. O do celular é trazido antes para uma pasta temporária do Windows, apagada ao fechar o vídeo. Se o programa não conseguir tocar o formato, use "Abrir no Windows".
+
 ## Lista, ordem e busca por data
 
-"Lista" mostra só os nomes dos arquivos, agrupados por dia; em verde estão os que já foram copiados. As fotos podem ser ordenadas das mais novas para as mais antigas ou o contrário, e filtradas no painel "Datas": escolha um dia da lista ou use "Buscar um período", com as duas datas incluídas. O que o filtro esconde sai da seleção, para que só se copie o que está à vista.
+"Lista" mostra só os nomes dos arquivos, agrupados por dia; em verde estão os que já foram copiados. As fotos podem ser ordenadas das mais novas para as mais antigas ou o contrário, e filtradas no painel "Datas", que mostra também o dia da semana: escolha um dia da lista ou use "Buscar um período", com as duas datas incluídas. O que o filtro esconde sai da seleção, para que só se copie o que está à vista.
 
 ## Selecionar
 
@@ -87,7 +94,8 @@ Um erro não previsto é mostrado em uma mensagem e gravado em `%LOCALAPPDATA%\F
 
 ## Limites desta versão
 
-- Só imagens; vídeos não aparecem.
+- Tocar um vídeo depende dos formatos que o Windows deste computador reconhece. Vídeos em HEVC (H.265) podem exigir uma extensão da Microsoft Store. A cópia funciona de qualquer forma.
+- No iPhone, o vídeo curto que acompanha uma Live Photo pode aparecer entre os vídeos.
 - No Android são lidas as pastas `DCIM` e `Pictures`. Imagens recebidas pelo WhatsApp costumam ficar em outra pasta e não aparecem.
 - Fotos HEIC são copiadas sem conversão. Sem miniatura fornecida pelo celular, a tela mostra o nome do arquivo.
 - Com dois celulares do mesmo tipo ligados, é usado o primeiro que o Windows informar.

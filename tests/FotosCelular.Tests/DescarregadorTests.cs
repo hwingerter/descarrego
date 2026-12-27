@@ -110,7 +110,7 @@ public sealed class DescarregadorTests : ComPastaTemporaria
         };
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => Descarregador.DescarregarAsync(_celular, [a, b], Pasta, null, cancelamento.Token));
+            () => Descarregador.DescarregarAsync(_celular, [a, b], Pasta, null, null, cancelamento.Token));
 
         Assert.Equal(["a.jpg"], Arquivos());
     }
@@ -126,5 +126,5 @@ public sealed class DescarregadorTests : ComPastaTemporaria
     }
 
     private Task<IReadOnlyList<ResultadoCopia>> Descarregar(params Foto[] fotos) =>
-        Descarregador.DescarregarAsync(_celular, fotos, Pasta, null, CancellationToken.None);
+        Descarregador.DescarregarAsync(_celular, fotos, Pasta, null, null, CancellationToken.None);
 }

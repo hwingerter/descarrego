@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using CommunityToolkit.Mvvm.Input;
 using FotosCelular.App.ViewModels;
 using FotosCelular.Core;
 
@@ -21,11 +22,14 @@ public partial class JanelaPrincipal : Window
     private bool _devolvendoFoco;
     private readonly DispatcherTimer _verificacao = new() { Interval = TimeSpan.FromSeconds(3) };
 
+    private readonly RelayCommand _tocarOuPausar;
+
     public JanelaPrincipal(PrincipalViewModel viewModel)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
+        _tocarOuPausar = new RelayCommand(Reprodutor.TocarOuPausar);
 
         MarcarAba();
         StateChanged += (_, _) => AjustarAoEstado();
@@ -123,6 +127,8 @@ public partial class JanelaPrincipal : Window
             Key.Escape => ampliada.FecharCommand,
             Key.Left => ampliada.AnteriorCommand,
             Key.Right => ampliada.ProximaCommand,
+            // Com um botão em foco, o espaço continua sendo o clique dele.
+            Key.Space when Ampliacao.IsFocused && ampliada.Video is not null => _tocarOuPausar,
             _ => null,
         };
         if (comando is not null)
@@ -161,6 +167,18 @@ public partial class JanelaPrincipal : Window
         BotaoMaximizar.Tag = FindResource(maximizada ? "IconeRestaurar" : "IconeMaximizar");
         BotaoMaximizar.ToolTip = acao;
         AutomationProperties.SetName(BotaoMaximizar, acao);
+    }
+
+    private void AoFalharVideo(object? sender, EventArgs e) => _viewModel.Ampliada?.InformarFalhaNoVideo();
+
+    private void AoMudarTamanhoDaBarra(object sender, SizeChangedEventArgs e)
+    {
+        const double folga = 16;
+        // Soma os itens porque a largura do grupo já vem cortada quando falta espaço.
+        static double Largura(Panel grupo) => grupo.Children.Cast<UIElement>().Sum(i => i.DesiredSize.Width);
+        var cabe = Largura(Opcoes) + Largura(Acoes) + folga <= Barra.ActualWidth;
+        DockPanel.SetDock(Acoes, cabe ? Dock.Right : Dock.Bottom);
+        Acoes.Margin = new Thickness(0, cabe ? 0 : 8, 0, 0);
     }
 
     private static FotoViewModel? Foto(object elemento) =>

@@ -13,6 +13,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         DispatcherUnhandledException += AoFalhar;
+        VideoTemporario.ApagarSobras();
 
         var viewModel = e.Args.Contains("--demo")
             ? new PrincipalViewModel(
@@ -34,7 +35,7 @@ public partial class App : Application
         DispatcherUnhandledException -= AoFalhar;
         var registro = RegistroDeErros.Gravar(e.Exception);
         MessageBox.Show(
-            "O programa encontrou um erro e precisa fechar. As fotos do celular não foram alteradas."
+            "O programa encontrou um erro e precisa fechar. Os arquivos do celular não foram alterados."
                 + (registro is null ? "" : $"\n\nDetalhes em:\n{registro}"),
             "Descarrego",
             MessageBoxButton.OK,

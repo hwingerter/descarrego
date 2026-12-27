@@ -20,7 +20,7 @@ public sealed class LinhaNomes(IReadOnlyList<FotoViewModel> fotos) : LinhaGaleri
     public IReadOnlyList<FotoViewModel> Fotos { get; } = fotos;
 }
 
-public sealed class LinhaDia(DateTime? dia, IReadOnlyList<FotoViewModel> fotos) : LinhaGaleria
+public sealed class LinhaDia(DateTime? dia, IReadOnlyList<FotoViewModel> fotos, Vocabulario palavras) : LinhaGaleria
 {
     private static readonly CultureInfo Portugues = CultureInfo.GetCultureInfo("pt-BR");
 
@@ -28,7 +28,7 @@ public sealed class LinhaDia(DateTime? dia, IReadOnlyList<FotoViewModel> fotos) 
 
     public string Titulo { get; } = Formatar(dia, DateTime.Today.Year);
 
-    public string Contagem => Fotos.Count == 1 ? "1 foto" : $"{Fotos.Count} fotos";
+    public string Contagem { get; } = palavras.Contar(fotos.Count);
 
     public bool TodasSelecionadas => Fotos.All(f => f.Selecionada);
 

@@ -33,12 +33,13 @@ internal sealed class CelularUsb(MediaDevice dispositivo, OrigemInfo info) : IOr
         }
     }
 
-    public async Task<IReadOnlyList<Foto>> ListarFotosAsync(IProgress<int>? encontradas, CancellationToken ct)
+    public async Task<IReadOnlyList<Foto>> ListarAsync(
+        TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct)
     {
         await _acesso.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            return await Task.Run(() => Listar(encontradas, ct), ct).ConfigureAwait(false);
+            return await Task.Run(() => Listar(midia, encontradas, ct), ct).ConfigureAwait(false);
         }
         finally
         {
@@ -53,7 +54,7 @@ internal sealed class CelularUsb(MediaDevice dispositivo, OrigemInfo info) : IOr
         {
             var arquivo = Arquivo(foto);
             var miniatura = await LerAsync(arquivo.OpenThumbnailAsync, ct).ConfigureAwait(false);
-            return miniatura is null && foto.Tamanho <= LimiteParaLerInteira
+            return miniatura is null && foto.Tamanho <= LimiteParaLerInteira && !ArquivosDeImagem.EhVideo(foto.Nome)
                 ? await LerAsync(arquivo.OpenReadAsync, ct).ConfigureAwait(false)
                 : miniatura;
         }
@@ -120,9 +121,9 @@ internal sealed class CelularUsb(MediaDevice dispositivo, OrigemInfo info) : IOr
     private MediaFileInfo Arquivo(Foto foto) =>
         _arquivos.TryGetValue(foto.Id, out var arquivo)
             ? arquivo
-            : throw new FileNotFoundException("A foto não está mais na lista do celular.", foto.Nome);
+            : throw new FileNotFoundException("O arquivo não está mais na lista do celular.", foto.Nome);
 
-    private List<Foto> Listar(IProgress<int>? encontradas, CancellationToken ct)
+    private List<Foto> Listar(TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct)
     {
         var fotos = new List<Foto>();
         _arquivos.Clear();
@@ -141,7 +142,7 @@ internal sealed class CelularUsb(MediaDevice dispositivo, OrigemInfo info) : IOr
                     }
                 }
                 else if (item is MediaFileInfo arquivo
-                    && ArquivosDeImagem.EhImagem(arquivo.Name)
+                    && ArquivosDeImagem.Atende(arquivo.Name, midia)
                     && _arquivos.TryAdd(arquivo.Id, arquivo))
                 {
                     fotos.Add(new Foto(arquivo.Id, arquivo.Name, Data(arquivo), (long)arquivo.Length));

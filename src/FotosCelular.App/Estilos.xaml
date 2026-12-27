@@ -27,6 +27,11 @@
     <Geometry x:Key="IconeLimpar">M5,5 L19,19 M19,5 L5,19</Geometry>
     <Geometry x:Key="IconeAtualizar">M20,11 A8,8 0 1 0 17.7,17.3 M20,5 V11 H14</Geometry>
     <Geometry x:Key="IconeSobre">M12,3 A9,9 0 1 0 12.01,3 Z M12,11 V16.5 M12,7.5 V7.6</Geometry>
+    <Geometry x:Key="IconeImagem">M3,5 H21 V19 H3 Z M3,16 L9,10.5 L14,15.5 L16.5,13 L21,17 M15.5,9 V9.1</Geometry>
+    <Geometry x:Key="IconeVideo">M3,6 H15 V18 H3 Z M15,10.5 L21,7 V17 L15,13.5 Z</Geometry>
+    <Geometry x:Key="IconeTocar">M7,4 L20,12 L7,20 Z</Geometry>
+    <Geometry x:Key="IconePausar">M8,5 V19 M16,5 V19</Geometry>
+    <Geometry x:Key="IconeAbrirFora">M10,5 H4 V20 H19 V14 M14,4 H20 V10 M20,4 L11,13</Geometry>
     <Geometry x:Key="IconeMinimizar">M4,12 H20</Geometry>
     <Geometry x:Key="IconeMaximizar">M4,4 H20 V20 H4 Z</Geometry>
     <Geometry x:Key="IconeRestaurar">M4,8 H16 V20 H4 Z M8,8 V4 H20 V16 H16</Geometry>
@@ -222,7 +227,10 @@
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Quantidade}" VerticalAlignment="Center"
                                        Foreground="{StaticResource TextoSuave}" />
-                            <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+                            <!-- A largura mínima alinha os dias da semana, já que as datas têm larguras diferentes. -->
+                            <TextBlock Text="{Binding Nome}" MinWidth="80" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding DiaDaSemana}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextoSuave}" />
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -416,6 +424,11 @@
                                 <ImageBrush ImageSource="{Binding Miniatura}" Stretch="UniformToFill" />
                             </Border.Background>
                         </Border>
+                        <Border x:Name="SeloVideo" Width="32" Height="32" CornerRadius="16" Background="#B3000000"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Path Data="M0,0 L11,7 L0,14 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Margin="3,0,0,0" />
+                        </Border>
                         <Border x:Name="Etiqueta" Padding="8,3" CornerRadius="0,0,3,3" Background="#F0FFFFFF"
                                 VerticalAlignment="Bottom" Visibility="Collapsed">
                             <TextBlock Text="{Binding EtiquetaCopiada}" FontSize="12" FontWeight="SemiBold"
@@ -426,6 +439,13 @@
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding EmDetalhe}" Value="True">
                             <Setter TargetName="Anel" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding EhVideo}" Value="True">
+                            <Setter TargetName="SeloVideo" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Miniatura}" Value="{x:Null}">
+                            <!-- Sem miniatura aparece o nome, que o selo cobriria. -->
+                            <Setter TargetName="SeloVideo" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding NoComputador}" Value="True">
                             <Setter TargetName="Etiqueta" Property="Visibility" Value="Visible" />

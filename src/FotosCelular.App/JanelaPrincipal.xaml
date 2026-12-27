@@ -33,7 +33,7 @@
                                 <Button Style="{StaticResource NomeFoto}" ToolTip="{Binding Descricao}"
                                         PreviewMouseLeftButtonDown="AoPressionarFoto" PreviewKeyDown="AoTeclarNaFoto"
                                         GotKeyboardFocus="AoFocarFoto" AutomationProperties.Name="{Binding Descricao}"
-                                        AutomationProperties.HelpText="Duplo clique ou Enter amplia a foto" />
+                                        AutomationProperties.HelpText="Duplo clique ou Enter abre em tamanho grande" />
                             </DockPanel>
                         </Border>
                     </DataTemplate>
@@ -70,7 +70,7 @@
                                         Height="{Binding DataContext.AlturaFoto, RelativeSource={RelativeSource AncestorType=Window}}"
                                         PreviewMouseLeftButtonDown="AoPressionarFoto" PreviewKeyDown="AoTeclarNaFoto"
                                         GotKeyboardFocus="AoFocarFoto" AutomationProperties.Name="{Binding Descricao}"
-                                        AutomationProperties.HelpText="Duplo clique ou Enter amplia a foto" />
+                                        AutomationProperties.HelpText="Duplo clique ou Enter abre em tamanho grande" />
                             </DockPanel>
                         </Border>
                     </DataTemplate>
@@ -108,42 +108,57 @@
             <DockPanel>
                 <!-- Exibição e seleção -->
                 <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Linha}" BorderThickness="0,0,0,1" Padding="20,10">
-                    <DockPanel>
-                        <Border BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Miniaturas"
-                                             Tag="{StaticResource IconeMiniaturas}"
-                                             IsChecked="{Binding EmLista, Mode=OneWay, Converter={StaticResource Inverso}}"
-                                             Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Miniaturas}" />
-                                <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Lista"
-                                             Tag="{StaticResource IconeLista}" IsChecked="{Binding EmLista, Mode=OneWay}"
-                                             Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Lista}" />
-                            </StackPanel>
-                        </Border>
-                        <ComboBox Style="{StaticResource Escolha}" Width="186" Margin="8,0,0,0" SelectedValuePath="Tag"
-                                  SelectedValue="{Binding MaisAntigasPrimeiro}" IsEnabled="{Binding Livre}"
-                                  AutomationProperties.Name="Ordenar por data">
-                            <ComboBoxItem Content="Mais novas primeiro">
-                                <ComboBoxItem.Tag><sys:Boolean>False</sys:Boolean></ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="Mais antigas primeiro">
-                                <ComboBoxItem.Tag><sys:Boolean>True</sys:Boolean></ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                        </ComboBox>
-                        <CheckBox Content="Só fotos novas" IsChecked="{Binding SoNovas}" IsEnabled="{Binding Livre}"
-                                  VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="8,0,0,0" Margin="14,0,8,0" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <DockPanel x:Name="Barra" SizeChanged="AoMudarTamanhoDaBarra">
+                        <!-- À direita quando cabe; em uma segunda linha quando a janela é estreita. -->
+                        <StackPanel x:Name="Acoes" SizeChanged="AoMudarTamanhoDaBarra" DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Style="{StaticResource BotaoContorno}" Content="Escolher pasta…" Tag="{StaticResource IconePasta}"
-                                    Command="{Binding EscolherOrigemCommand}" ToolTip="Escolher a pasta em que as fotos estão"
+                                    Command="{Binding EscolherOrigemCommand}" ToolTip="Escolher a pasta de origem"
                                     Visibility="{Binding NoComputador, Converter={StaticResource Visivel}}" />
-                            <Button Style="{StaticResource BotaoContorno}" Content="Selecionar novas" Margin="8,0,0,0"
+                            <Button Style="{StaticResource BotaoContorno}" Content="{Binding TextoSelecionarNovas}" Margin="8,0,0,0"
                                     Tag="{StaticResource IconeSelecionar}" Command="{Binding SelecionarNovasCommand}" />
                             <Button Style="{StaticResource BotaoContorno}" Content="Limpar" Margin="8,0,0,0"
                                     Tag="{StaticResource IconeLimpar}" Command="{Binding LimparCommand}"
-                                    ToolTip="Desmarcar todas as fotos" />
+                                    ToolTip="Desmarcar tudo" />
                             <Button Style="{StaticResource BotaoContorno}" Content="Atualizar" Margin="8,0,0,0"
                                     Tag="{StaticResource IconeAtualizar}" Command="{Binding AtualizarCommand}"
-                                    ToolTip="Ler as fotos de novo" />
+                                    ToolTip="Ler a origem de novo" />
+                        </StackPanel>
+                        <StackPanel x:Name="Opcoes" SizeChanged="AoMudarTamanhoDaBarra" Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Border BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="4" Margin="0,0,8,0"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="EscolhaImagem" Style="{StaticResource ModoExibicao}" GroupName="Midia" Content="Imagem"
+                                                 Tag="{StaticResource IconeImagem}"
+                                                 IsChecked="{Binding EmVideo, Mode=OneWay, Converter={StaticResource Inverso}}"
+                                                 Command="{Binding EscolherMidiaCommand}" CommandParameter="{x:Static core:TipoMidia.Imagem}" />
+                                    <RadioButton x:Name="EscolhaVideo" Style="{StaticResource ModoExibicao}" GroupName="Midia" Content="Vídeo"
+                                                 Tag="{StaticResource IconeVideo}" IsChecked="{Binding EmVideo, Mode=OneWay}"
+                                                 Command="{Binding EscolherMidiaCommand}" CommandParameter="{x:Static core:TipoMidia.Video}" />
+                                </StackPanel>
+                            </Border>
+                            <Border BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Miniaturas"
+                                                 Tag="{StaticResource IconeMiniaturas}"
+                                                 IsChecked="{Binding EmLista, Mode=OneWay, Converter={StaticResource Inverso}}"
+                                                 Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Miniaturas}" />
+                                    <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Lista"
+                                                 Tag="{StaticResource IconeLista}" IsChecked="{Binding EmLista, Mode=OneWay}"
+                                                 Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Lista}" />
+                                </StackPanel>
+                            </Border>
+                            <ComboBox Style="{StaticResource Escolha}" Width="186" Margin="8,0,0,0" SelectedValuePath="Tag"
+                                      SelectedValue="{Binding MaisAntigasPrimeiro}" IsEnabled="{Binding Livre}"
+                                      AutomationProperties.Name="Ordenar por data">
+                                <ComboBoxItem Content="Mais novas primeiro">
+                                    <ComboBoxItem.Tag><sys:Boolean>False</sys:Boolean></ComboBoxItem.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="Mais antigas primeiro">
+                                    <ComboBoxItem.Tag><sys:Boolean>True</sys:Boolean></ComboBoxItem.Tag>
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <CheckBox Content="{Binding TextoSoNovas}" IsChecked="{Binding SoNovas}" IsEnabled="{Binding Livre}"
+                                      VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="8,0,0,0" Margin="14,0,8,0" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -217,7 +232,7 @@
                                         Tag="{StaticResource IconeDescarregar}" Command="{Binding DescarregarCommand}" />
                             </DockPanel>
                         </StackPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Detalhes da foto" FontWeight="SemiBold" Margin="0,0,0,10"
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding TituloDetalhes}" FontWeight="SemiBold" Margin="0,0,0,10"
                                    AutomationProperties.HeadingLevel="Level2" />
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                             <StackPanel x:Name="Detalhes" DataContext="{Binding Detalhada}">
@@ -230,7 +245,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </StackPanel.Style>
-                                <Button Height="188" Cursor="Hand" ToolTip="Ampliar a foto" AutomationProperties.Name="Ampliar a foto"
+                                <Button Height="188" Cursor="Hand" ToolTip="{Binding TextoAbrir}" AutomationProperties.Name="{Binding TextoAbrir}"
                                         Command="{Binding DataContext.AmpliarCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         CommandParameter="{Binding}" FocusVisualStyle="{StaticResource ContornoFoco}" Margin="0,0,0,6">
                                     <Button.Template>
@@ -334,7 +349,7 @@
                 </Grid>
             </DockPanel>
 
-            <!-- Foto ampliada: cobre tudo, menos o cabeçalho da janela -->
+            <!-- Foto ou vídeo em tamanho grande: cobre tudo, menos o cabeçalho da janela -->
             <Grid x:Name="Ampliacao" DataContext="{Binding Ampliada}" Background="#14171B" Focusable="True"
                   FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="Cycle"
                   AutomationProperties.Name="{Binding Foto.Descricao}">
@@ -361,6 +376,10 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource BotaoEscuro}" Content="Fechar" ToolTip="Fechar (Esc)"
                             Margin="8,0,0,0" Tag="{StaticResource IconeLimpar}"
                             Command="{Binding FecharCommand}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoEscuro}" Content="Abrir no Windows" Margin="8,0,0,0"
+                            Tag="{StaticResource IconeAbrirFora}" Command="{Binding AbrirNoWindowsCommand}"
+                            ToolTip="Abrir no reprodutor de vídeo do Windows"
+                            Visibility="{Binding Foto.EhVideo, Converter={StaticResource Visivel}}" />
                     <Button DockPanel.Dock="Right" Command="{Binding AlternarSelecaoCommand}" Tag="{StaticResource IconeSelecionar}"
                             Margin="16,0,0,0">
                         <Button.Style>
@@ -378,15 +397,38 @@
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
                 <Button Grid.Row="1" Style="{StaticResource BotaoEscuro}" Margin="16,0" VerticalAlignment="Center"
-                        Command="{Binding AnteriorCommand}" ToolTip="Foto anterior (seta para a esquerda)"
-                        AutomationProperties.Name="Foto anterior">
+                        Command="{Binding AnteriorCommand}" ToolTip="Anterior (seta para a esquerda)"
+                        AutomationProperties.Name="Anterior">
                     <Path Data="M9,1 L1,9 L9,17" Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                 </Button>
                 <Image Grid.Row="1" Grid.Column="1" Source="{Binding Imagem}" Stretch="Uniform"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
+                       RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Video}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
+                <local:ReprodutorVideo x:Name="Reprodutor" Grid.Row="1" Grid.Column="1" Orientacao="{Binding Orientacao}"
+                                       Video="{Binding Video}" Falhou="AoFalharVideo">
+                    <local:ReprodutorVideo.Style>
+                        <Style TargetType="local:ReprodutorVideo">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Video}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </local:ReprodutorVideo.Style>
+                </local:ReprodutorVideo>
                 <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource BotaoEscuro}" Margin="16,0" VerticalAlignment="Center"
-                        Command="{Binding ProximaCommand}" ToolTip="Próxima foto (seta para a direita)"
-                        AutomationProperties.Name="Próxima foto">
+                        Command="{Binding ProximaCommand}" ToolTip="Próxima (seta para a direita)"
+                        AutomationProperties.Name="Próxima">
                     <Path Data="M1,1 L9,9 L1,17" Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                 </Button>
                 <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="24,12,24,16" MinHeight="42">

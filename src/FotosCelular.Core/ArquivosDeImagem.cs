@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace FotosCelular.Core;
 
-/// <summary>Regras sobre nomes de arquivos de imagem vindos do celular.</summary>
+/// <summary>Regras sobre nomes de arquivos de imagem e de vídeo vindos do celular.</summary>
 public static partial class ArquivosDeImagem
 {
     private static readonly HashSet<string> Extensoes = new(StringComparer.OrdinalIgnoreCase)
@@ -11,9 +11,20 @@ public static partial class ArquivosDeImagem
         ".jpg", ".jpeg", ".png", ".heic", ".heif", ".gif", ".webp", ".bmp", ".dng", ".tif", ".tiff", ".avif",
     };
 
+    private static readonly HashSet<string> ExtensoesDeVideo = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4", ".mov", ".m4v", ".3gp", ".3g2", ".avi", ".mkv", ".webm", ".mts", ".m2ts", ".wmv", ".mpg", ".mpeg",
+    };
+
     /// <summary>Ignora ocultos: o Android guarda miniaturas e a lixeira em nomes que começam com ponto.</summary>
     public static bool EhImagem(string nome) =>
         !EhOculto(nome) && Extensoes.Contains(Path.GetExtension(nome));
+
+    public static bool EhVideo(string nome) =>
+        !EhOculto(nome) && ExtensoesDeVideo.Contains(Path.GetExtension(nome));
+
+    public static bool Atende(string nome, TipoMidia midia) =>
+        midia == TipoMidia.Video ? EhVideo(nome) : EhImagem(nome);
 
     public static bool EhOculto(string nome) => nome.StartsWith('.');
 
@@ -46,7 +57,7 @@ public static partial class ArquivosDeImagem
     {
         var invalidos = Path.GetInvalidFileNameChars();
         var limpo = string.Concat(nome.Select(c => invalidos.Contains(c) ? '_' : c)).TrimEnd(' ', '.');
-        return limpo.Length == 0 ? "foto" : limpo;
+        return limpo.Length == 0 ? "arquivo" : limpo;
     }
 
     [GeneratedRegex(@"(?<!\d)(\d{8})[_-](\d{6})")]

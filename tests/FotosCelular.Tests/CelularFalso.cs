@@ -18,6 +18,9 @@ internal sealed class CelularFalso(OrigemInfo info) : IOrigemFotos
     /// <summary>Executado antes de cada cópia; pode lançar para simular um erro.</summary>
     public Action<Foto, Stream>? AntesDeCopiar { get; set; }
 
+    /// <summary>Entrega o conteúdo aos poucos, como o cabo USB.</summary>
+    public bool EmPedacos { get; set; }
+
     public Foto Adicionar(string nome, byte[] conteudo, DateTime? data = null, long? tamanho = null)
     {
         var foto = new Foto($"id{_fotos.Count}", nome, data, tamanho ?? conteudo.Length);
@@ -30,8 +33,9 @@ internal sealed class CelularFalso(OrigemInfo info) : IOrigemFotos
 
     public bool Responde() => Ligado;
 
-    public Task<IReadOnlyList<Foto>> ListarFotosAsync(IProgress<int>? encontradas, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<Foto>>([.. _fotos]);
+    public Task<IReadOnlyList<Foto>> ListarAsync(
+        TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. _fotos.Where(f => ArquivosDeImagem.Atende(f.Nome, midia))]);
 
     public Task<byte[]?> ObterMiniaturaAsync(Foto foto, CancellationToken ct) => Task.FromResult<byte[]?>(null);
 
@@ -39,7 +43,10 @@ internal sealed class CelularFalso(OrigemInfo info) : IOrigemFotos
     {
         AntesDeCopiar?.Invoke(foto, destino);
         ct.ThrowIfCancellationRequested();
-        await destino.WriteAsync(_conteudos[foto.Id], ct);
+        foreach (var pedaco in EmPedacos ? _conteudos[foto.Id].Chunk(256 * 1024) : [_conteudos[foto.Id]])
+        {
+            await destino.WriteAsync(pedaco, ct);
+        }
     }
 
     public void Dispose() => Descartado = true;

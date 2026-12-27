@@ -11,26 +11,33 @@ public sealed record ResultadoCopia(Foto Foto, SituacaoCopia Situacao, string? E
 
 public sealed record ProgressoCopia(int Concluidas, int Total, ResultadoCopia Ultimo);
 
-/// <summary>Copia fotos da origem para uma pasta, sem nunca sobrescrever o que já está nela.</summary>
+/// <summary>Copia fotos e vídeos da origem para uma pasta, sem nunca sobrescrever o que já está nela.</summary>
 public static class Descarregador
 {
+    /// <param name="progresso">Avisado a cada arquivo concluído.</param>
+    /// <param name="bytes">Avisado do total de bytes já tratados, inclusive no meio de um arquivo.</param>
     public static async Task<IReadOnlyList<ResultadoCopia>> DescarregarAsync(
         IOrigemFotos origem,
         IReadOnlyList<Foto> fotos,
         string pasta,
         IProgress<ProgressoCopia>? progresso,
+        IProgress<long>? bytes,
         CancellationToken ct)
     {
         Directory.CreateDirectory(pasta);
         var indice = IndicePasta.Ler(pasta);
         VerificarEspaco(pasta, fotos.Where(f => !indice.Contem(f)).Sum(f => f.Tamanho));
 
+        var anteriores = 0L;
         var resultados = new List<ResultadoCopia>(fotos.Count);
         foreach (var foto in fotos)
         {
             ct.ThrowIfCancellationRequested();
-            var resultado = await CopiarUmaAsync(origem, foto, pasta, indice, ct).ConfigureAwait(false);
+            var resultado = await CopiarUmaAsync(
+                origem, foto, pasta, indice, gravados => bytes?.Report(anteriores + gravados), ct).ConfigureAwait(false);
             resultados.Add(resultado);
+            anteriores += foto.Tamanho;
+            bytes?.Report(anteriores);
             progresso?.Report(new ProgressoCopia(resultados.Count, fotos.Count, resultado));
 
             if (resultado.Situacao == SituacaoCopia.Falhou && !origem.Responde())
@@ -45,7 +52,7 @@ public static class Descarregador
     }
 
     private static async Task<ResultadoCopia> CopiarUmaAsync(
-        IOrigemFotos origem, Foto foto, string pasta, IndicePasta indice, CancellationToken ct)
+        IOrigemFotos origem, Foto foto, string pasta, IndicePasta indice, Action<long> aoGravar, CancellationToken ct)
     {
         if (indice.Contem(foto))
         {
@@ -61,7 +68,7 @@ public static class Descarregador
                 provisorio, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true);
             await using (saida.ConfigureAwait(false))
             {
-                await origem.CopiarAsync(foto, saida, ct).ConfigureAwait(false);
+                await origem.CopiarAsync(foto, new AndamentoStream(saida, aoGravar), ct).ConfigureAwait(false);
                 await saida.FlushAsync(ct).ConfigureAwait(false);
                 gravados = saida.Length;
             }

@@ -33,6 +33,10 @@ public sealed partial class FotoViewModel(
     /// <summary>Texto mostrado sobre a foto que já está na pasta de destino.</summary>
     public string EtiquetaCopiada { get; } = etiquetaCopiada;
 
+    public bool EhVideo { get; } = ArquivosDeImagem.EhVideo(foto.Nome);
+
+    public string TextoAbrir => EhVideo ? "Assistir ao vídeo" : "Ampliar a foto";
+
     public string DataTexto => Foto.Data?.ToString("dd/MM/yyyy", Portugues) ?? "Sem data";
 
     public string HoraTexto => Foto.Data?.ToString("HH:mm", Portugues) ?? "Sem hora";
@@ -41,7 +45,7 @@ public sealed partial class FotoViewModel(
         ? Math.Ceiling(Foto.Tamanho / 1000.0).ToString("N0", Portugues) + " KB"
         : (Foto.Tamanho / 1_000_000.0).ToString("N1", Portugues) + " MB";
 
-    public string Situacao => NoComputador ? EtiquetaCopiada : "Nova";
+    public string Situacao => NoComputador ? EtiquetaCopiada : EhVideo ? "Novo" : "Nova";
 
     public string Descricao
     {

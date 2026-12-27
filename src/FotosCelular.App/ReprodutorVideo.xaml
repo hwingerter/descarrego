@@ -1,0 +1,24 @@
+<UserControl x:Class="FotosCelular.App.ReprodutorVideo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Background="Transparent" MouseLeftButtonUp="AoClicarNoVideo" Cursor="Hand">
+            <MediaElement x:Name="Midia" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" Stretch="Uniform"
+                          MediaOpened="AoAbrir" MediaEnded="AoTerminar" MediaFailed="AoFalhar" />
+        </Border>
+        <DockPanel x:Name="Controles" Grid.Row="1" Margin="0,12,0,0" IsEnabled="False">
+            <Button x:Name="BotaoTocar" Style="{StaticResource BotaoEscuro}" Width="44" Padding="0" Click="AoTocarOuPausar"
+                    Tag="{StaticResource IconePausar}" ToolTip="Pausar (espaço)" AutomationProperties.Name="Pausar" />
+            <Button x:Name="BotaoSom" DockPanel.Dock="Right" Style="{StaticResource BotaoEscuro}" Click="AoMudarSom"
+                    Content="Tirar o som" Margin="12,0,0,0" />
+            <TextBlock x:Name="Tempo" DockPanel.Dock="Right" Text="0:00 / 0:00" Margin="12,0,0,0" Foreground="White"
+                       VerticalAlignment="Center" />
+            <Slider x:Name="Posicao" Margin="12,0,0,0" VerticalAlignment="Center" IsMoveToPointEnabled="True" Focusable="False"
+                    ValueChanged="AoMoverPosicao" AutomationProperties.Name="Posição do vídeo" />
+        </DockPanel>
+    </Grid>
+</UserControl>

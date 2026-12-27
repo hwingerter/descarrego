@@ -38,6 +38,11 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(Dica), nameof(NoComputador))]
     private TipoOrigem _tipo = TipoOrigem.Android;
 
+    /// <summary>O que é listado: imagens ou vídeos.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmVideo), nameof(TituloDetalhes), nameof(TextoSoNovas), nameof(TextoSelecionarNovas))]
+    private TipoMidia _midia;
+
     [ObservableProperty]
     private bool _soNovas;
 
@@ -106,7 +111,8 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(DescarregarCommand), nameof(CancelarCommand), nameof(EscolherTipoCommand),
         nameof(SelecionarNovasCommand), nameof(LimparCommand), nameof(AlternarDiaCommand),
         nameof(ProcurarPastaCommand), nameof(AtualizarCommand), nameof(EscolherOrigemCommand),
-        nameof(MostrarComoCommand), nameof(BuscarPeriodoCommand))]
+        nameof(MostrarComoCommand), nameof(BuscarPeriodoCommand),
+        nameof(EscolherMidiaCommand))]
     private bool _copiando;
 
     [ObservableProperty]
@@ -129,6 +135,16 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     }
 
     public bool Livre => !Copiando;
+
+    public bool EmVideo => Midia == TipoMidia.Video;
+
+    public string TituloDetalhes => $"Detalhes d{Palavras.Flexionar("")} {Palavras.Singular}";
+
+    public string TextoSoNovas => $"Só {Palavras.Plural} {Palavras.Flexionar("nov", plural: true)}";
+
+    public string TextoSelecionarNovas => $"Selecionar {Palavras.Flexionar("nov", plural: true)}";
+
+    private Vocabulario Palavras => Vocabulario.De(Midia);
 
     /// <summary>
     /// A linha marcada no painel de datas; nenhuma durante a busca por período.
@@ -159,7 +175,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     {
         TipoOrigem.IPhone => "Mantenha o iPhone desbloqueado e toque em “Confiar”.",
         TipoOrigem.Android => "No Android, escolha “Transferência de arquivos” no aviso do USB.",
-        _ => _preferencias.PastaOrigem ?? "Escolha a pasta em que as fotos estão.",
+        _ => _preferencias.PastaOrigem ?? $"Escolha a pasta em que {Palavras.Os} {Palavras.Plural} estão.",
     };
 
     private string NotaPadrao => NoComputador
@@ -284,6 +300,17 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(Livre), AllowConcurrentExecutions = true)]
+    private async Task EscolherMidia(TipoMidia midia)
+    {
+        if (midia != Midia)
+        {
+            Midia = midia;
+            OnPropertyChanged(nameof(Dica));
+            await AbrirAsync(OrigemAtual());
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(Livre), AllowConcurrentExecutions = true)]
     private async Task EscolherOrigem()
     {
         if (PerguntarOrigem() is { } escolhida)
@@ -362,7 +389,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(Livre))]
     private void ProcurarPasta()
     {
-        if (_seletorPasta.Escolher("Salvar as fotos em", Pasta) is { } escolhida)
+        if (_seletorPasta.Escolher($"Salvar {Palavras.Os} {Palavras.Plural} em", Pasta) is { } escolhida)
         {
             Pasta = escolhida;
         }
@@ -400,8 +427,17 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            Percentual = 100.0 * p.Concluidas / p.Total;
             Nota = $"Copiando {Math.Min(p.Concluidas + 1, p.Total)} de {p.Total}";
+        });
+
+        // A barra anda por bytes: um vídeo grande avança aos poucos, e não de uma vez no fim.
+        var totalBytes = Math.Max(1, porFoto.Keys.Sum(f => f.Tamanho));
+        var bytes = new Progress<long>(b =>
+        {
+            if (Copiando)
+            {
+                Percentual = Math.Min(100, 100.0 * b / totalBytes);
+            }
         });
 
         var registro = new RegistroCopia(progresso, p =>
@@ -424,16 +460,16 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         string final;
         try
         {
-            await Task.Run(() => Descarregador.DescarregarAsync(celular, [.. porFoto.Keys], pasta, registro, copia.Token));
+            await Task.Run(() => Descarregador.DescarregarAsync(celular, [.. porFoto.Keys], pasta, registro, bytes, copia.Token));
             final = TextoFinal(copiadas, existentes, falhas, primeiroErro, pasta);
         }
         catch (OperationCanceledException)
         {
-            final = $"Cópia cancelada. {Contar(copiadas, "foto copiada", "fotos copiadas")} antes disso.";
+            final = $"Cópia cancelada. {Palavras.Contar(copiadas, "copiad")} antes disso.";
         }
         catch (Exception ex)
         {
-            final = $"{ex.Message} {Contar(copiadas, "foto copiada", "fotos copiadas")} antes disso.";
+            final = $"{ex.Message} {Palavras.Contar(copiadas, "copiad")} antes disso.";
         }
         finally
         {
@@ -457,9 +493,9 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(Copiando))]
     private void Cancelar() => _copia?.Cancel();
 
-    private static string TextoFinal(int copiadas, int existentes, int falhas, string? erro, string pasta)
+    private string TextoFinal(int copiadas, int existentes, int falhas, string? erro, string pasta)
     {
-        var partes = new List<string> { $"{Contar(copiadas, "foto copiada", "fotos copiadas")} para {pasta}." };
+        var partes = new List<string> { $"{Palavras.Contar(copiadas, "copiad")} para {pasta}." };
         if (existentes > 0)
         {
             partes.Add($"{Contar(existentes, "já estava", "já estavam")} lá.");
@@ -467,7 +503,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
 
         if (falhas > 0)
         {
-            partes.Add($"{Contar(falhas, "não pôde ser copiada", "não puderam ser copiadas")} ({erro}).");
+            partes.Add($"{Contar(falhas, $"não pôde ser {Palavras.Flexionar("copiad")}", $"não puderam ser {Palavras.Flexionar("copiad", plural: true)}")} ({erro}).");
         }
 
         return string.Join(" ", partes);
@@ -477,7 +513,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         n.ToString(Portugues) + " " + (n == 1 ? singular : plural);
 
     private string? PerguntarOrigem() =>
-        _seletorPasta.Escolher("Buscar fotos em", _preferencias.PastaOrigem);
+        _seletorPasta.Escolher($"Buscar {Palavras.Plural} em", _preferencias.PastaOrigem);
 
     private OrigemInfo? OrigemAtual() => NoComputador
         ? _preferencias.PastaOrigem is { } pasta ? PastaComputador.Descrever(pasta) : null
@@ -506,12 +542,13 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         }
 
         var leitura = _leitura = new CancellationTokenSource();
-        MostrarAviso("Lendo as fotos…", info.Nome);
+        MostrarAviso($"Lendo {Palavras.Os} {Palavras.Plural}…", info.Nome);
+        var midia = Midia;
         IOrigemFotos? celular = null;
         try
         {
             celular = info.Tipo == TipoOrigem.Computador
-                ? new PastaComputador(info)
+                ? new PastaComputador(info, MiniaturaDoWindows.Obter)
                 : await _servico.ConectarAsync(info, leitura.Token);
             leitura.Token.ThrowIfCancellationRequested();
             _celular = celular;
@@ -520,10 +557,10 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
             {
                 if (_leitura == leitura && _fotos.Count == 0)
                 {
-                    AvisoTexto = $"{n.ToString("N0", Portugues)} encontradas até agora";
+                    AvisoTexto = $"{Palavras.Contar(n, "encontrad")} até agora";
                 }
             });
-            var fotos = await celular.ListarFotosAsync(encontradas, leitura.Token);
+            var fotos = await celular.ListarAsync(midia, encontradas, leitura.Token);
             leitura.Token.ThrowIfCancellationRequested();
 
             _miniaturas.Iniciar(celular);
@@ -542,12 +579,12 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
             AtualizarTextos();
             if (_fotos.Count == 0 && NoComputador)
             {
-                MostrarAviso("Nenhuma foto nesta pasta", "A busca inclui as subpastas. Escolha outra pasta para continuar.");
+                MostrarAviso($"{Palavras.Nenhum} {Palavras.Singular} nesta pasta", "A busca inclui as subpastas. Escolha outra pasta para continuar.");
             }
             else if (_fotos.Count == 0)
             {
                 MostrarAviso(
-                    "O celular está ligado, mas não mostrou nenhuma foto",
+                    $"O celular está ligado, mas não mostrou {Palavras.Nenhum.ToLower(Portugues)} {Palavras.Singular}",
                     Dica + " Depois, use “Atualizar”.");
             }
         }
@@ -560,7 +597,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         {
             if (_leitura == leitura)
             {
-                MostrarAviso("Não foi possível ler as fotos", $"{Dica} Depois, use “Atualizar”. ({ex.Message})");
+                MostrarAviso($"Não foi possível ler {Palavras.Os} {Palavras.Plural}", $"{Dica} Depois, use “Atualizar”. ({ex.Message})");
             }
         }
     }
@@ -572,7 +609,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
             TipoOrigem.Android => "Ligue o Android pelo cabo USB",
             _ => "Escolha uma pasta do computador",
         },
-        NoComputador ? "Use “Escolher pasta…” para buscar as fotos." : Dica);
+        NoComputador ? $"Use “Escolher pasta…” para buscar {Palavras.Os} {Palavras.Plural}." : Dica);
 
     private void MostrarAviso(string titulo, string texto)
     {
@@ -602,12 +639,13 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         ? []
         :
         [
-            new DataDaLista(FiltroData.Todas, null, "Todas as datas", _fotos.Count.ToString(Portugues)),
+            new DataDaLista(FiltroData.Todas, null, "Todas as datas", _fotos.Count.ToString(Portugues), Palavras.Contar(_fotos.Count)),
             .. _fotos.GroupBy(f => f.Foto.Data?.Date).Select(g => new DataDaLista(
                 g.Key is null ? FiltroData.SemData : FiltroData.Dia,
                 g.Key,
                 g.Key?.ToString("dd/MM/yyyy", Portugues) ?? "Sem data",
-                g.Count().ToString(Portugues))),
+                g.Count().ToString(Portugues),
+                Palavras.Contar(g.Count()))),
         ];
 
     private bool NoPeriodo(FotoViewModel foto)
@@ -663,7 +701,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         _dias = [.. _fotos
             .Where(Visivel)
             .GroupBy(f => f.Foto.Data?.Date)
-            .Select(g => new LinhaDia(g.Key, [.. g]))];
+            .Select(g => new LinhaDia(g.Key, [.. g], Palavras))];
         foreach (var dia in _dias)
         {
             linhas.Add(dia);
@@ -683,16 +721,20 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         else if (_fotos.Count > 0 && !_fotos.Any(NoPeriodo))
         {
             MostrarAviso(
-                Filtro == FiltroData.Dia ? "Nenhuma foto neste dia" : "Nenhuma foto neste período",
+                $"{Palavras.Nenhum} {Palavras.Singular} neste {(Filtro == FiltroData.Dia ? "dia" : "período")}",
                 "Escolha outra data ou mude a busca para “Todas as datas”.");
         }
         else if (_fotos.Count > 0 && Filtro != FiltroData.Todas)
         {
-            MostrarAviso("Nenhuma foto nova", "As fotos destas datas já estão na pasta de destino.");
+            MostrarAviso(
+                $"{Palavras.Nenhum} {Palavras.Singular} {Palavras.Flexionar("nov")}",
+                $"{Palavras.TodosOs} {Palavras.Plural} destas datas já estão na pasta de destino.");
         }
         else if (_fotos.Count > 0)
         {
-            MostrarAviso("Nenhuma foto nova", "Todas as fotos já estão na pasta de destino.");
+            MostrarAviso(
+                $"{Palavras.Nenhum} {Palavras.Singular} {Palavras.Flexionar("nov")}",
+                $"{Palavras.TodosOs} {Palavras.Plural} já estão na pasta de destino.");
         }
     }
 
@@ -740,11 +782,11 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         var quantidade = Selecionadas.Count();
         var megas = Selecionadas.Sum(f => f.Foto.Tamanho) / 1_000_000.0;
         Resumo = quantidade == 0
-            ? "Nenhuma foto selecionada"
-            : $"{Contar(quantidade, "foto selecionada", "fotos selecionadas")} ({megas.ToString("N1", Portugues)} MB)";
+            ? $"{Palavras.Nenhum} {Palavras.Singular} {Palavras.Flexionar("selecionad")}"
+            : $"{Palavras.Contar(quantidade, "selecionad")} ({megas.ToString("N1", Portugues)} MB)";
         if (!Copiando)
         {
-            TextoBotao = quantidade == 0 ? Verbo : $"{Verbo} {Contar(quantidade, "foto", "fotos")}";
+            TextoBotao = quantidade == 0 ? Verbo : $"{Verbo} {Palavras.Contar(quantidade)}";
         }
 
         var noPeriodo = _fotos.Where(NoPeriodo).ToList();
@@ -752,7 +794,7 @@ public sealed partial class PrincipalViewModel : ObservableObject, IDisposable
         var parte = noPeriodo.Count == _fotos.Count ? "" : noPeriodo.Count.ToString(Portugues) + " de ";
         Titulo = _fotos.Count == 0
             ? ""
-            : $"{parte}{Contar(_fotos.Count, "foto", "fotos")} {Local}, {Contar(novas, "nova", "novas")}";
+            : $"{parte}{Palavras.Contar(_fotos.Count)} {Local}, {Contar(novas, Palavras.Flexionar("nov"), Palavras.Flexionar("nov", plural: true))}";
         DescarregarCommand.NotifyCanExecuteChanged();
     }
 

@@ -21,6 +21,18 @@ public sealed class PainelDetalhesTests : ComPastaTemporaria
     }
 
     [Fact]
+    public void Dia_da_semana_aparece_abreviado()
+    {
+        var segunda = new DateTime(2026, 12, 21);
+        var linhas = Enumerable.Range(0, 7)
+            .Select(i => new DataDaLista(FiltroData.Dia, segunda.AddDays(i), "data", "1", "1 foto")).ToList();
+
+        Assert.Equal(["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], linhas.Select(l => l.DiaDaSemana));
+        Assert.Equal("data, segunda-feira, 1 foto", linhas[0].ToString());
+        Assert.Equal("", new DataDaLista(FiltroData.SemData, null, "Sem data", "1", "1 foto").DiaDaSemana);
+    }
+
+    [Fact]
     public async Task Painel_de_datas_conta_as_fotos_de_cada_dia()
     {
         using var vm = await AbrirAsync();

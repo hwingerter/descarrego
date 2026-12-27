@@ -1,7 +1,9 @@
 namespace FotosCelular.Core;
 
 /// <summary>Uma pasta do computador, com as subpastas, usada como origem das fotos. Só lê os arquivos.</summary>
-public sealed class PastaComputador(OrigemInfo info) : IOrigemFotos
+/// <param name="info">A pasta, criada por <see cref="Descrever"/>.</param>
+/// <param name="miniaturaDeVideo">Tira um quadro do vídeo; nulo quando não há quem faça isso.</param>
+public sealed class PastaComputador(OrigemInfo info, Func<string, byte[]?>? miniaturaDeVideo = null) : IOrigemFotos
 {
     private const int TamanhoBloco = 256 * 1024;
 
@@ -19,11 +21,20 @@ public sealed class PastaComputador(OrigemInfo info) : IOrigemFotos
 
     public bool Responde() => Directory.Exists(Info.Id);
 
-    public Task<IReadOnlyList<Foto>> ListarFotosAsync(IProgress<int>? encontradas, CancellationToken ct) =>
-        Task.Run<IReadOnlyList<Foto>>(() => Listar(encontradas, ct), ct);
+    public Task<IReadOnlyList<Foto>> ListarAsync(
+        TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct) =>
+        Task.Run<IReadOnlyList<Foto>>(() => Listar(midia, encontradas, ct), ct);
 
     public async Task<byte[]?> ObterMiniaturaAsync(Foto foto, CancellationToken ct)
     {
+        if (ArquivosDeImagem.EhVideo(foto.Nome))
+        {
+            // Um vídeo pode ter gigabytes: nunca é lido inteiro só para mostrar a miniatura.
+            return miniaturaDeVideo is null
+                ? null
+                : await Task.Run(() => miniaturaDeVideo(foto.Id), ct).ConfigureAwait(false);
+        }
+
         try
         {
             return await File.ReadAllBytesAsync(foto.Id, ct).ConfigureAwait(false);
@@ -33,6 +44,8 @@ public sealed class PastaComputador(OrigemInfo info) : IOrigemFotos
             return null; // Miniatura é opcional: a tela mostra o nome do arquivo no lugar.
         }
     }
+
+    public string? CaminhoLocal(Foto foto) => foto.Id;
 
     public async Task CopiarAsync(Foto foto, Stream destino, CancellationToken ct)
     {
@@ -49,13 +62,13 @@ public sealed class PastaComputador(OrigemInfo info) : IOrigemFotos
         // Nada fica aberto entre uma leitura e outra.
     }
 
-    private List<Foto> Listar(IProgress<int>? encontradas, CancellationToken ct)
+    private List<Foto> Listar(TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct)
     {
         var fotos = new List<Foto>();
         foreach (var arquivo in new DirectoryInfo(Info.Id).EnumerateFiles("*", Busca))
         {
             ct.ThrowIfCancellationRequested();
-            if (!ArquivosDeImagem.EhImagem(arquivo.Name))
+            if (!ArquivosDeImagem.Atende(arquivo.Name, midia))
             {
                 continue;
             }

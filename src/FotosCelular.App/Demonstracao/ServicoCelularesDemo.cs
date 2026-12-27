@@ -34,18 +34,21 @@ public sealed class ServicoCelularesDemo : IServicoCelulares
 
         public bool Responde() => true;
 
-        public Task<IReadOnlyList<Foto>> ListarFotosAsync(IProgress<int>? encontradas, CancellationToken ct) =>
+        public Task<IReadOnlyList<Foto>> ListarAsync(
+            TipoMidia midia, IProgress<int>? encontradas, CancellationToken ct) =>
             Task.Run<IReadOnlyList<Foto>>(() =>
             {
-                var fotos = new List<Foto>(Quantidade);
+                var video = midia == TipoMidia.Video;
+                var quantidade = video ? Quantidade / 8 : Quantidade;
+                var fotos = new List<Foto>(quantidade);
                 var data = DateTime.Today.AddDays(-1).AddHours(21);
-                for (var i = 0; i < Quantidade; i++)
+                for (var i = 0; i < quantidade; i++)
                 {
                     ct.ThrowIfCancellationRequested();
                     var id = i.ToString(CultureInfo.InvariantCulture);
                     var nome = Info.Tipo == TipoOrigem.IPhone
-                        ? $"IMG_{2087 - i}.JPG"
-                        : data.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + ".jpg";
+                        ? $"IMG_{2087 - i}.{(video ? "MOV" : "JPG")}"
+                        : data.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + (video ? ".mp4" : ".jpg");
                     _imagens[id] = _paisagens[i % _paisagens.Length] ??= Desenhar(i);
                     fotos.Add(new Foto(id, nome, data, _imagens[id].Length));
                     data = i % 9 == 8 ? data.Date.AddDays(-3).AddHours(20) : data.AddMinutes(-43);
