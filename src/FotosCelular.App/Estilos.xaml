@@ -1,0 +1,438 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="Fundo" Color="White" />
+    <SolidColorBrush x:Key="Painel" Color="#F0F2F4" />
+    <SolidColorBrush x:Key="Grafite" Color="#2A2F36" />
+    <SolidColorBrush x:Key="GrafiteClaro" Color="#3B424B" />
+    <SolidColorBrush x:Key="Texto" Color="#1F2329" />
+    <SolidColorBrush x:Key="TextoSuave" Color="#555D67" />
+    <SolidColorBrush x:Key="Destaque" Color="#2B5C8A" />
+    <SolidColorBrush x:Key="Selecao" Color="#DBE4EC" />
+    <SolidColorBrush x:Key="Passagem" Color="#E6EAEE" />
+    <SolidColorBrush x:Key="Copiada" Color="#1C6B3C" />
+    <SolidColorBrush x:Key="Linha" Color="#D3D7DC" />
+    <SolidColorBrush x:Key="Contorno" Color="#BCC2C9" />
+    <SolidColorBrush x:Key="ContornoCampo" Color="#89919B" />
+    <SolidColorBrush x:Key="Foco" Color="#D97A00" />
+
+    <Geometry x:Key="IconeCelular">M7,2.5 H17 V21.5 H7 Z M11,18.5 H13</Geometry>
+    <Geometry x:Key="IconeComputador">M3,4.5 H21 V16 H3 Z M12,16 V20 M8,20 H16</Geometry>
+    <Geometry x:Key="IconePasta">M3,6 H9 L11,8.5 H21 V19 H3 Z</Geometry>
+    <Geometry x:Key="IconeDescarregar">M12,4 V15 M7,10.5 L12,15.5 L17,10.5 M4,20 H20</Geometry>
+    <Geometry x:Key="IconeMarcado">M5,12.5 L9.5,17 L19,7.5</Geometry>
+    <Geometry x:Key="IconeMiniaturas">M4,4 H11 V11 H4 Z M13,4 H20 V11 H13 Z M4,13 H11 V20 H4 Z M13,13 H20 V20 H13 Z</Geometry>
+    <Geometry x:Key="IconeLista">M4,6 H11 M4,12 H11 M4,18 H11 M14,6 H20 M14,12 H20 M14,18 H20</Geometry>
+    <Geometry x:Key="IconeSelecionar">M4,4 H20 V20 H4 Z M8,12 L11,15 L16,9</Geometry>
+    <Geometry x:Key="IconeLimpar">M5,5 L19,19 M19,5 L5,19</Geometry>
+    <Geometry x:Key="IconeAtualizar">M20,11 A8,8 0 1 0 17.7,17.3 M20,5 V11 H14</Geometry>
+    <Geometry x:Key="IconeSobre">M12,3 A9,9 0 1 0 12.01,3 Z M12,11 V16.5 M12,7.5 V7.6</Geometry>
+    <Geometry x:Key="IconeMinimizar">M4,12 H20</Geometry>
+    <Geometry x:Key="IconeMaximizar">M4,4 H20 V20 H4 Z</Geometry>
+    <Geometry x:Key="IconeRestaurar">M4,8 H16 V20 H4 Z M8,8 V4 H20 V16 H16</Geometry>
+    <Geometry x:Key="IconeFechar">M4,4 L20,20 M20,4 L4,20</Geometry>
+
+    <Style x:Key="ContornoFoco">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" Stroke="{StaticResource Foco}" StrokeThickness="3" RadiusX="6" RadiusY="6" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botão com ícone opcional, informado em Tag; as variações só mudam cores e tamanhos. -->
+    <Style x:Key="BotaoBase" TargetType="ButtonBase">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Border x:Name="Moldura" CornerRadius="4" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Viewbox x:Name="Icone" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Icone" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="Icone" Property="Margin" Value="0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Moldura" Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="BotaoTexto" TargetType="Button" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Foreground" Value="{StaticResource Destaque}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Passagem}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BotaoContorno" TargetType="Button" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource Contorno}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Passagem}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BotaoPrincipal" TargetType="Button" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{StaticResource Grafite}" />
+        <Setter Property="Foreground" Value="White" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource GrafiteClaro}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botões sobre o fundo escuro da foto ampliada. -->
+    <Style x:Key="BotaoEscuro" TargetType="Button" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="BorderBrush" Value="#7B838E" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="White" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource GrafiteClaro}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BotaoCabecalho" TargetType="Button" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Foreground" Value="#D5D9DE" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource GrafiteClaro}" />
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BotaoJanela" TargetType="Button" BasedOn="{StaticResource BotaoCabecalho}">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Arrow" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <!-- Origem das fotos, no cabeçalho; a borda de cima só equilibra a linha de baixo. -->
+    <Style x:Key="AbaOrigem" TargetType="RadioButton" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#CFD4DA" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Moldura" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,3">
+                        <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
+                            <Viewbox Width="18" Height="18" Margin="0,3,8,0">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <ContentPresenter Margin="0,3,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Moldura" Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource GrafiteClaro}" />
+                <Setter Property="BorderBrush" Value="#9FC3E2" />
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ModoExibicao" TargetType="RadioButton" BasedOn="{StaticResource BotaoBase}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Passagem}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource Selecao}" />
+                <Setter Property="Foreground" Value="{StaticResource Texto}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Painel de datas -->
+    <Style x:Key="LinhaData" TargetType="ListBoxItem">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Moldura" CornerRadius="3" Background="Transparent" Padding="8,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Quantidade}" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextoSuave}" />
+                            <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Moldura" Property="Background" Value="{StaticResource Passagem}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Moldura" Property="Background" Value="{StaticResource Selecao}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ListaDatas" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource LinhaData}" />
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer Focusable="False" Padding="4,3">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Painel de detalhes: rótulo à esquerda e valor à direita, com uma linha embaixo. -->
+    <Style x:Key="LinhaDetalhe" TargetType="DockPanel">
+        <Setter Property="Margin" Value="0,5" />
+    </Style>
+
+    <Style x:Key="RotuloDetalhe" TargetType="TextBlock">
+        <Setter Property="DockPanel.Dock" Value="Left" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+    </Style>
+
+    <Style x:Key="ValorDetalhe" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    </Style>
+
+    <Style x:Key="Escolha" TargetType="ComboBox">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Moldura" Background="White" BorderBrush="{StaticResource Contorno}"
+                                            BorderThickness="1" CornerRadius="4">
+                                        <Path Data="M0,0 L4.5,4.5 L9,0" Stroke="{StaticResource Texto}" StrokeThickness="1.5"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Moldura" Property="Background" Value="{StaticResource Passagem}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="10,0,26,0"
+                                          VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
+                               IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border Background="White" BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="4"
+                                    MinWidth="{TemplateBinding ActualWidth}" Margin="0,2,0,0" Padding="2">
+                                <ItemsPresenter />
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CampoData" TargetType="DatePicker">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Margin" Value="0,4,0,8" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- A caixa fica ao lado da foto ou do nome, e só ela muda a seleção. -->
+    <Style x:Key="CaixaFoto" TargetType="CheckBox">
+        <Setter Property="DockPanel.Dock" Value="Left" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="IsChecked" Value="{Binding Selecionada, Mode=TwoWay}" />
+        <Setter Property="IsEnabled" Value="{Binding DataContext.Livre, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Nome, StringFormat='Selecionar {0}'}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border Background="Transparent">
+                        <Border x:Name="Caixa" Width="20" Height="20" CornerRadius="5" BorderThickness="1.5" HorizontalAlignment="Left"
+                                VerticalAlignment="Center" Background="White" BorderBrush="#5D6875">
+                            <Viewbox Width="14" Height="14">
+                                <Canvas Width="24" Height="24">
+                                    <Path x:Name="Marca" Data="{StaticResource IconeMarcado}" Stroke="White" StrokeThickness="3"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Visibility="Collapsed" />
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Destaque}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                            <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Caixa" Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Modo lista: o nome do arquivo; em verde, os que já estão na pasta de destino. -->
+    <Style x:Key="NomeFoto" TargetType="Button">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Moldura" CornerRadius="4" Background="Transparent" Padding="6,0">
+                        <TextBlock x:Name="Texto" Text="{Binding Nome}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource Texto}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding NoComputador}" Value="True">
+                            <Setter TargetName="Texto" Property="Foreground" Value="{StaticResource Copiada}" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Moldura" Property="Background" Value="{StaticResource Passagem}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding EmDetalhe}" Value="True">
+                            <Setter TargetName="Moldura" Property="Background" Value="{StaticResource Selecao}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- O anel destaca a foto mostrada nos detalhes. -->
+    <Style x:Key="MiniaturaFoto" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ContornoFoco}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border CornerRadius="3" Background="#DDE2E8">
+                            <TextBlock Text="{Binding Nome}" Margin="10" FontSize="12" TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextoSuave}" />
+                        </Border>
+                        <Border CornerRadius="3">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Miniatura}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="Etiqueta" Padding="8,3" CornerRadius="0,0,3,3" Background="#F0FFFFFF"
+                                VerticalAlignment="Bottom" Visibility="Collapsed">
+                            <TextBlock Text="{Binding EtiquetaCopiada}" FontSize="12" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource Copiada}" />
+                        </Border>
+                        <Border x:Name="Anel" CornerRadius="5" Margin="-3" BorderThickness="3" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding EmDetalhe}" Value="True">
+                            <Setter TargetName="Anel" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding NoComputador}" Value="True">
+                            <Setter TargetName="Etiqueta" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

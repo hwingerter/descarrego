@@ -1,8 +1,6 @@
-<<<<<<< HEAD
-# descarrego
-Controle e descarrego de fotos do celular para qualquer dispositivo.
-=======
 # Descarrego
+
+Controle e descarrego de fotos do celular para qualquer dispositivo.
 
 Programa para Windows que lista as imagens de um celular Android ou iPhone ligado pelo cabo USB, ou de uma pasta do computador, e copia as escolhidas para a pasta de destino. Ele só lê e copia: não há, no código, nenhuma operação que apague ou altere as fotos originais.
 
@@ -93,4 +91,3 @@ Um erro não previsto é mostrado em uma mensagem e gravado em `%LOCALAPPDATA%\F
 - No Android são lidas as pastas `DCIM` e `Pictures`. Imagens recebidas pelo WhatsApp costumam ficar em outra pasta e não aparecem.
 - Fotos HEIC são copiadas sem conversão. Sem miniatura fornecida pelo celular, a tela mostra o nome do arquivo.
 - Com dois celulares do mesmo tipo ligados, é usado o primeiro que o Windows informar.
->>>>>>> a0706b4 (Primeira versão do Descarrego)

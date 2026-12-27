@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(VersaoDotNet)-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Nome que a pessoa vê: arquivo do programa e propriedades dele. -->
+    <AssemblyName>Descarrego</AssemblyName>
+    <Product>Descarrego</Product>
+    <AssemblyTitle>Descarrego</AssemblyTitle>
+    <RootNamespace>FotosCelular.App</RootNamespace>
+    <ApplicationIcon>Icone.ico</ApplicationIcon>
+    <!-- Usa o .NET mais novo instalado no computador, que ainda recebe correções. -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FotosCelular.Core\FotosCelular.Core.csproj" />
+    <ProjectReference Include="..\FotosCelular.Dispositivos\FotosCelular.Dispositivos.csproj" />
+  </ItemGroup>
+
+</Project>

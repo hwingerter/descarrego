@@ -1,0 +1,400 @@
+<Window x:Class="FotosCelular.App.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:FotosCelular.Core;assembly=FotosCelular.Core"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        xmlns:local="clr-namespace:FotosCelular.App"
+        xmlns:vm="clr-namespace:FotosCelular.App.ViewModels"
+        Title="Descarrego" Width="1280" Height="800" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Language="pt-BR" UseLayoutRounding="True"
+        Background="{StaticResource Fundo}" Foreground="{StaticResource Texto}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+    <WindowChrome.WindowChrome>
+        <!-- O cabeçalho da janela é o do programa; a borda fina mantém a sombra do Windows. -->
+        <WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visivel" />
+        <local:ConversorInverso x:Key="Inverso" />
+
+        <DataTemplate DataType="{x:Type vm:LinhaNomes}">
+            <ItemsControl ItemsSource="{Binding Fotos}" Focusable="False" Margin="4,0,0,2">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="0,0,12,0">
+                            <DockPanel Width="{Binding DataContext.LarguraNome, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <CheckBox Style="{StaticResource CaixaFoto}" />
+                                <Button Style="{StaticResource NomeFoto}" ToolTip="{Binding Descricao}"
+                                        PreviewMouseLeftButtonDown="AoPressionarFoto" PreviewKeyDown="AoTeclarNaFoto"
+                                        GotKeyboardFocus="AoFocarFoto" AutomationProperties.Name="{Binding Descricao}"
+                                        AutomationProperties.HelpText="Duplo clique ou Enter amplia a foto" />
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LinhaDia}">
+            <Border Height="41" Margin="4,0,20,10" BorderBrush="{StaticResource Linha}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoTexto}" Content="{Binding TextoAcao}"
+                            Command="{Binding DataContext.AlternarDiaCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}" />
+                    <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock Text="{Binding Contagem}" Margin="12,0,0,0" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextoSuave}" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:LinhaFotos}">
+            <ItemsControl ItemsSource="{Binding Fotos}" Focusable="False" Margin="4,0,0,12">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="0,0,12,0">
+                            <DockPanel Width="{Binding DataContext.LarguraFoto, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <CheckBox Style="{StaticResource CaixaFoto}" Height="32" VerticalAlignment="Top" />
+                                <Button Style="{StaticResource MiniaturaFoto}" ToolTip="{Binding Descricao}"
+                                        Height="{Binding DataContext.AlturaFoto, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        PreviewMouseLeftButtonDown="AoPressionarFoto" PreviewKeyDown="AoTeclarNaFoto"
+                                        GotKeyboardFocus="AoFocarFoto" AutomationProperties.Name="{Binding Descricao}"
+                                        AutomationProperties.HelpText="Duplo clique ou Enter amplia a foto" />
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel x:Name="Raiz">
+        <!-- Cabeçalho: origem das fotos e botões da janela -->
+        <DockPanel DockPanel.Dock="Top" Height="48" Background="{StaticResource Grafite}" LastChildFill="False">
+            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" Margin="20,0,28,0"
+                       FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                        <RadioButton x:Name="AbaAndroid" Style="{StaticResource AbaOrigem}" GroupName="Tipo" Content="Android"
+                                     Tag="{StaticResource IconeCelular}" Command="{Binding EscolherTipoCommand}"
+                                     CommandParameter="{x:Static core:TipoOrigem.Android}" />
+                        <RadioButton x:Name="AbaIPhone" Style="{StaticResource AbaOrigem}" GroupName="Tipo" Content="iPhone"
+                                     Tag="{StaticResource IconeCelular}" Command="{Binding EscolherTipoCommand}"
+                                     CommandParameter="{x:Static core:TipoOrigem.IPhone}" />
+                        <RadioButton x:Name="AbaComputador" Style="{StaticResource AbaOrigem}" GroupName="Tipo" Content="Computador"
+                                     Tag="{StaticResource IconeComputador}" Command="{Binding EscolherTipoCommand}"
+                                     CommandParameter="{x:Static core:TipoOrigem.Computador}" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoJanela}" Tag="{StaticResource IconeFechar}"
+                    Click="AoFechar" ToolTip="Fechar" AutomationProperties.Name="Fechar" />
+            <Button x:Name="BotaoMaximizar" DockPanel.Dock="Right" Style="{StaticResource BotaoJanela}"
+                    Tag="{StaticResource IconeMaximizar}" Click="AoMaximizar" ToolTip="Maximizar"
+                    AutomationProperties.Name="Maximizar" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoJanela}" Tag="{StaticResource IconeMinimizar}"
+                    Click="AoMinimizar" ToolTip="Minimizar" AutomationProperties.Name="Minimizar" />
+            <Button x:Name="BotaoSobre" DockPanel.Dock="Right" Style="{StaticResource BotaoCabecalho}" Margin="0,0,12,0"
+                    Content="Sobre" Tag="{StaticResource IconeSobre}" Click="AoClicarSobre" />
+        </DockPanel>
+
+        <Grid>
+            <DockPanel>
+                <!-- Exibição e seleção -->
+                <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Linha}" BorderThickness="0,0,0,1" Padding="20,10">
+                    <DockPanel>
+                        <Border BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Miniaturas"
+                                             Tag="{StaticResource IconeMiniaturas}"
+                                             IsChecked="{Binding EmLista, Mode=OneWay, Converter={StaticResource Inverso}}"
+                                             Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Miniaturas}" />
+                                <RadioButton Style="{StaticResource ModoExibicao}" GroupName="Modo" Content="Lista"
+                                             Tag="{StaticResource IconeLista}" IsChecked="{Binding EmLista, Mode=OneWay}"
+                                             Command="{Binding MostrarComoCommand}" CommandParameter="{x:Static vm:ModoGaleria.Lista}" />
+                            </StackPanel>
+                        </Border>
+                        <ComboBox Style="{StaticResource Escolha}" Width="186" Margin="8,0,0,0" SelectedValuePath="Tag"
+                                  SelectedValue="{Binding MaisAntigasPrimeiro}" IsEnabled="{Binding Livre}"
+                                  AutomationProperties.Name="Ordenar por data">
+                            <ComboBoxItem Content="Mais novas primeiro">
+                                <ComboBoxItem.Tag><sys:Boolean>False</sys:Boolean></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="Mais antigas primeiro">
+                                <ComboBoxItem.Tag><sys:Boolean>True</sys:Boolean></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                        </ComboBox>
+                        <CheckBox Content="Só fotos novas" IsChecked="{Binding SoNovas}" IsEnabled="{Binding Livre}"
+                                  VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="8,0,0,0" Margin="14,0,8,0" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource BotaoContorno}" Content="Escolher pasta…" Tag="{StaticResource IconePasta}"
+                                    Command="{Binding EscolherOrigemCommand}" ToolTip="Escolher a pasta em que as fotos estão"
+                                    Visibility="{Binding NoComputador, Converter={StaticResource Visivel}}" />
+                            <Button Style="{StaticResource BotaoContorno}" Content="Selecionar novas" Margin="8,0,0,0"
+                                    Tag="{StaticResource IconeSelecionar}" Command="{Binding SelecionarNovasCommand}" />
+                            <Button Style="{StaticResource BotaoContorno}" Content="Limpar" Margin="8,0,0,0"
+                                    Tag="{StaticResource IconeLimpar}" Command="{Binding LimparCommand}"
+                                    ToolTip="Desmarcar todas as fotos" />
+                            <Button Style="{StaticResource BotaoContorno}" Content="Atualizar" Margin="8,0,0,0"
+                                    Tag="{StaticResource IconeAtualizar}" Command="{Binding AtualizarCommand}"
+                                    ToolTip="Ler as fotos de novo" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Datas -->
+                <Border DockPanel.Dock="Left" Width="204" Background="{StaticResource Painel}"
+                        BorderBrush="{StaticResource Linha}" BorderThickness="0,0,1,0" Padding="8,14">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Datas" FontWeight="SemiBold" Margin="12,0,0,6"
+                                   AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Dica}" ToolTip="{Binding Dica}" Margin="12,12,8,0"
+                                   FontSize="13" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="76"
+                                   Foreground="{StaticResource TextoSuave}" />
+                        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Linha}" BorderThickness="0,1,0,0"
+                                Margin="4,8,4,0" Padding="0,12,0,0">
+                            <StackPanel>
+                                <Button Style="{StaticResource BotaoContorno}" Content="Buscar um período"
+                                        Command="{Binding BuscarPeriodoCommand}"
+                                        Visibility="{Binding PedeFim, Converter={StaticResource Inverso}}" />
+                                <StackPanel IsEnabled="{Binding Livre}" Margin="8,0"
+                                            Visibility="{Binding PedeFim, Converter={StaticResource Visivel}}">
+                                    <TextBlock Text="Período" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="De" />
+                                    <DatePicker Style="{StaticResource CampoData}" SelectedDate="{Binding DataInicial}"
+                                                AutomationProperties.Name="Começo do período" />
+                                    <TextBlock Text="Até" />
+                                    <DatePicker Style="{StaticResource CampoData}" SelectedDate="{Binding DataFinal}"
+                                                AutomationProperties.Name="Fim do período" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <ListBox x:Name="ListaDeDatas" Style="{StaticResource ListaDatas}" ItemsSource="{Binding Datas}"
+                                 SelectedItem="{Binding DataEscolhida}" IsEnabled="{Binding Livre}"
+                                 AutomationProperties.Name="Buscar por data" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Detalhes, destino e cópia -->
+                <Border DockPanel.Dock="Right" Width="304" Background="{StaticResource Painel}"
+                        BorderBrush="{StaticResource Linha}" BorderThickness="1,0,0,0" Padding="16,14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <Label Content="_Salvar na pasta" Target="{Binding ElementName=CampoPasta}" FontWeight="SemiBold"
+                                   Padding="0,0,0,6" Foreground="{StaticResource Texto}" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotaoContorno}" Margin="8,0,0,0"
+                                        Content="Procurar…" Command="{Binding ProcurarPastaCommand}" />
+                                <TextBox x:Name="CampoPasta" Height="36" Padding="8,0" VerticalContentAlignment="Center"
+                                         Text="{Binding Pasta, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding Livre}"
+                                         ToolTip="{Binding Pasta}" BorderBrush="{StaticResource ContornoCampo}"
+                                         Foreground="{StaticResource Texto}">
+                                    <TextBox.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="4" />
+                                        </Style>
+                                    </TextBox.Resources>
+                                </TextBox>
+                            </DockPanel>
+                            <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding Nota}" ToolTip="{Binding Nota}" FontSize="13" TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis" MaxHeight="90" Margin="0,2,0,0"
+                                       Foreground="{StaticResource TextoSuave}" AutomationProperties.LiveSetting="Polite" />
+                            <ProgressBar Height="4" Margin="0,10" BorderThickness="0" Maximum="100"
+                                         Value="{Binding Percentual, Mode=OneWay}" Background="#CDD2D7"
+                                         Foreground="{StaticResource Destaque}" AutomationProperties.Name="Andamento da cópia" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotaoContorno}" Height="40" Margin="8,0,0,0"
+                                        Content="Cancelar" Command="{Binding CancelarCommand}"
+                                        Visibility="{Binding Copiando, Converter={StaticResource Visivel}}" />
+                                <Button Style="{StaticResource BotaoPrincipal}" Content="{Binding TextoBotao}"
+                                        Tag="{StaticResource IconeDescarregar}" Command="{Binding DescarregarCommand}" />
+                            </DockPanel>
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Detalhes da foto" FontWeight="SemiBold" Margin="0,0,0,10"
+                                   AutomationProperties.HeadingLevel="Level2" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <StackPanel x:Name="Detalhes" DataContext="{Binding Detalhada}">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Button Height="188" Cursor="Hand" ToolTip="Ampliar a foto" AutomationProperties.Name="Ampliar a foto"
+                                        Command="{Binding DataContext.AmpliarCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" FocusVisualStyle="{StaticResource ContornoFoco}" Margin="0,0,0,6">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border BorderBrush="{StaticResource Contorno}" BorderThickness="1" CornerRadius="3" Background="White">
+                                                <Grid>
+                                                    <TextBlock Text="Sem miniatura" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource TextoSuave}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Miniatura}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <Image Source="{Binding Miniatura}" Stretch="Uniform"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Border BorderBrush="#E3E6E9" BorderThickness="0,0,0,1">
+                                    <DockPanel Style="{StaticResource LinhaDetalhe}">
+                                        <TextBlock Style="{StaticResource RotuloDetalhe}" Text="Nome" />
+                                        <TextBlock Style="{StaticResource ValorDetalhe}" Text="{Binding Nome}" />
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="#E3E6E9" BorderThickness="0,0,0,1">
+                                    <DockPanel Style="{StaticResource LinhaDetalhe}">
+                                        <TextBlock Style="{StaticResource RotuloDetalhe}" Text="Data" />
+                                        <TextBlock Style="{StaticResource ValorDetalhe}" Text="{Binding DataTexto}" />
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="#E3E6E9" BorderThickness="0,0,0,1">
+                                    <DockPanel Style="{StaticResource LinhaDetalhe}">
+                                        <TextBlock Style="{StaticResource RotuloDetalhe}" Text="Hora" />
+                                        <TextBlock Style="{StaticResource ValorDetalhe}" Text="{Binding HoraTexto}" />
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="#E3E6E9" BorderThickness="0,0,0,1">
+                                    <DockPanel Style="{StaticResource LinhaDetalhe}">
+                                        <TextBlock Style="{StaticResource RotuloDetalhe}" Text="Tamanho" />
+                                        <TextBlock Style="{StaticResource ValorDetalhe}" Text="{Binding TamanhoTexto}" />
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="#E3E6E9" BorderThickness="0,0,0,1">
+                                    <DockPanel Style="{StaticResource LinhaDetalhe}">
+                                        <TextBlock Style="{StaticResource RotuloDetalhe}" Text="Situação" />
+                                        <TextBlock Text="{Binding Situacao}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource ValorDetalhe}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding NoComputador}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Copiada}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Galeria -->
+                <Grid>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Titulo}" Margin="20,14,20,4" FontSize="19" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
+                        <ItemsControl x:Name="Galeria" ItemsSource="{Binding Linhas}" Focusable="False"
+                                      SizeChanged="AoMudarTamanhoDaGaleria"
+                                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                      VirtualizingPanel.ScrollUnit="Pixel">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="ItemsControl">
+                                    <ScrollViewer x:Name="Rolagem" CanContentScroll="True" VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="16,0,0,8">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                        </ItemsControl>
+                    </DockPanel>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="20" IsHitTestVisible="False">
+                        <TextBlock Text="{Binding AvisoTitulo}" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding AvisoTexto}" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{StaticResource TextoSuave}" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+
+            <!-- Foto ampliada: cobre tudo, menos o cabeçalho da janela -->
+            <Grid x:Name="Ampliacao" DataContext="{Binding Ampliada}" Background="#14171B" Focusable="True"
+                  FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="Cycle"
+                  AutomationProperties.Name="{Binding Foto.Descricao}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Grid.ColumnSpan="3" Margin="24,12">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoEscuro}" Content="Fechar" ToolTip="Fechar (Esc)"
+                            Margin="8,0,0,0" Tag="{StaticResource IconeLimpar}"
+                            Command="{Binding FecharCommand}" />
+                    <Button DockPanel.Dock="Right" Command="{Binding AlternarSelecaoCommand}" Tag="{StaticResource IconeSelecionar}"
+                            Margin="16,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource BotaoEscuro}">
+                                <Setter Property="Content" Value="Selecionar" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Foto.Selecionada}" Value="True">
+                                        <Setter Property="Content" Value="Retirar da seleção" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <TextBlock Text="{Binding Foto.Descricao}" Foreground="White" FontSize="15" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <Button Grid.Row="1" Style="{StaticResource BotaoEscuro}" Margin="16,0" VerticalAlignment="Center"
+                        Command="{Binding AnteriorCommand}" ToolTip="Foto anterior (seta para a esquerda)"
+                        AutomationProperties.Name="Foto anterior">
+                    <Path Data="M9,1 L1,9 L9,17" Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
+                <Image Grid.Row="1" Grid.Column="1" Source="{Binding Imagem}" Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource BotaoEscuro}" Margin="16,0" VerticalAlignment="Center"
+                        Command="{Binding ProximaCommand}" ToolTip="Próxima foto (seta para a direita)"
+                        AutomationProperties.Name="Próxima foto">
+                    <Path Data="M1,1 L9,9 L1,17" Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
+                <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="24,12,24,16" MinHeight="42">
+                    <TextBlock Text="{Binding Posicao}" Foreground="#C9D1DA" FontSize="14" TextAlignment="Center" />
+                    <TextBlock Text="{Binding Aviso}" Foreground="#C9D1DA" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
