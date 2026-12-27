@@ -1,0 +1,53 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- Instala só para a pessoa que executa: não pede senha de administrador. -->
+  <!-- O UpgradeCode identifica o programa entre versões e nunca deve mudar: é por ele que o
+       instalador substitui também as versões antigas, que se chamavam "Fotos do celular". -->
+  <Package Name="Descarrego" Manufacturer="Descarrego" Version="$(var.Versao)" Language="1046"
+           UpgradeCode="6E0B2A54-5B0B-4C39-9C5E-2F1D7A83C6B1" Scope="perUser" Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="Já existe uma versão mais nova do Descarrego neste computador." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="Icone.ico" SourceFile="..\src\FotosCelular.App\Icone.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Icone.ico" />
+
+    <!-- ATALHO_DESKTOP=0 na linha de comando instala sem o ícone na área de trabalho. -->
+    <Property Id="ATALHO_DESKTOP" Value="1" Secure="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="PastaProgramas" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Descarrego" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Principal" Title="Descarrego">
+      <Files Directory="INSTALLFOLDER" Include="$(var.PastaPrograma)\**" />
+
+      <Component Id="AtalhoMenuIniciar" Directory="ProgramMenuFolder">
+        <Shortcut Id="AtalhoMenu" Name="Descarrego" Target="[INSTALLFOLDER]Descarrego.exe"
+                  WorkingDirectory="INSTALLFOLDER" Icon="Icone.ico" />
+        <RemoveFolder Id="RemoverPasta" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\FotosCelular" Name="AtalhoMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Id="AtalhoAreaDeTrabalho" Directory="DesktopFolder" Condition="ATALHO_DESKTOP = 1">
+        <Shortcut Id="AtalhoDesktop" Name="Descarrego" Target="[INSTALLFOLDER]Descarrego.exe"
+                  WorkingDirectory="INSTALLFOLDER" Icon="Icone.ico" />
+        <RegistryValue Root="HKCU" Key="Software\FotosCelular" Name="AtalhoDesktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Assistente: boas-vindas, pasta, confirmação e conclusão, sem a tela de licença. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="Abra o programa pelo ícone Descarrego, na área de trabalho ou no menu Iniciar." />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="99" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99" />
+    </UI>
+  </Package>
+</Wix>

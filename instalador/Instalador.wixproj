@@ -1,0 +1,17 @@
+<!-- WiX 5: última versão sem a taxa de manutenção cobrada, em alguns casos, a partir da 6. -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>pt-BR</Cultures>
+    <OutputName>Instalar-Descarrego-$(Version)</OutputName>
+    <DefineConstants>Versao=$(Version);PastaPrograma=$(PastaPrograma)</DefineConstants>
+    <!-- Regras para perfis de usuário móveis em rede, que não se aplicam a este programa. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>
